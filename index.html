@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salon Booking | نوبت‌دهی آرایشگاه</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f4f1ed;color:#292522}
+header{background:#24201e;color:white;text-align:center;padding:30px 15px}
+header h1{margin:0 0 10px;color:#d9b77e}
+.container{max-width:600px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:16px;box-shadow:0 5px 20px #00000012}
+h2{margin-top:0}
+label{display:block;margin:14px 0 7px;font-size:14px}
+input,select,button{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:15px}
+button{background:#292522;color:white;border:0;margin-top:20px;cursor:pointer}
+button:hover{background:#9c7744}
+#message{margin-top:15px;text-align:center}
+footer{text-align:center;padding:25px;color:#777;font-size:13px}
+</style>
+</head>
+<body><header>
+<h1>Salon Booking</h1>
+<p>سامانه آنلاین نوبت‌دهی آرایشگاه</p>
+</header><div class="container">
+<div class="card">
+<h2>رزرو نوبت</h2><form id="bookingForm">
+<label>نام و نام خانوادگی</label>
+<input id="name" required placeholder="نام شما"><label>شماره تماس</label>
+<input id="phone" required type="tel" placeholder="شماره موبایل">
+
+<label>انتخاب خدمات</label>
+<select id="service" required>
+
+<option value="">در حال دریافت خدمات...</option>
+</select><label>تاریخ نوبت</label>
+<input id="date" type="date" required>
+
+<label>ساعت نوبت</label>
+<select id="time" required>
+
+<option value="">انتخاب ساعت</option>
+<option>09:00</option>
+<option>10:00</option>
+<option>11:00</option>
+<option>12:00</option>
+<option>13:00</option>
+<option>14:00</option>
+<option>15:00</option>
+<option>16:00</option>
+<option>17:00</option>
+<option>18:00</option>
+<option>19:00</option>
+</select><button type="submit">ثبت نوبت</button>
+
+</form><div id="message"></div>
+</div>
+</div><footer>© Salon Booking - All Rights Reserved</footer><script>
+const API = "";
+
+async function loadServices(){
+  const select = document.getElementById("service");
+  try{
+    const response = await fetch(API + "/api/services");
+    if(!response.ok) throw new Error();
+    const services = await response.json();
+    select.innerHTML = '<option value="">انتخاب خدمات</option>';
+    services.forEach(service=>{
+      const option = document.createElement("option");
+      option.value = service.id;
+      option.textContent = service.name + " - " + Number(service.price).toLocaleString("fa-IR") + " تومان";
+      select.appendChild(option);
+    });
+  }catch(error){
+    select.innerHTML = '<option value="">اتصال به سرور برقرار نیست</option>';
+  }
+}
+
+document.getElementById("bookingForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+
+  const data = {
+    customer_name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    service_id: document.getElementById("service").value,
+    appointment_date: document.getElementById("date").value,
+    appointment_time: document.getElementById("time").value
+  };
+
+  const message = document.getElementById("message");
+  message.textContent = "در حال ثبت نوبت...";
+
+  try{
+    const response = await fetch(API + "/api/appointments",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(data)
+    });
+    const result = await response.json();
+
+    if(!response.ok) throw new Error(result.error || "خطا در ثبت");
+
+    message.textContent = "نوبت شما با موفقیت ثبت شد.";
+    this.reset();
+  }catch(error){
+    message.textContent = "ثبت نوبت انجام نشد. اتصال سرور را بررسی کنید.";
+  }
+});
+
+document.getElementById("date").min = new Date().toISOString().split("T")[0];
+
+loadServices();
+</script></body>
+</html>
