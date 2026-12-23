@@ -249,7 +249,47 @@ app.post("/api/appointments", async (req, res) => {
     });
   }
 });
+// Customer appointment tracking
+app.get("/api/appointments/track", async (req, res) => {
+  try {
+    const id = Number(req.query.id);
+    const phone = String(req.query.phone || "").trim();
 
+    if (!Number.isInteger(id) || id <= 0 || !phone) {
+      return res.status(400).json({
+        error: "Tracking code and phone are required"
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT
+        a.id,
+        a.customer_name,
+        a.phone,
+        a.appointment_date,
+        a.appointment_time,
+        a.status,
+        s.name AS service_name
+       FROM appointments a
+       LEFT JOIN services s ON s.id = a.service_id
+       WHERE a.id = $1 AND a.phone = $2`,
+      [id, phone]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Appointment not found"
+      });
+    }
+
+    res.json(result.rows[0]);
+
+  } catch (error) {
+    res.status(500).json({
+      error: "Could not track appointment"
+    });
+  }
+});
 app.listen(PORT, () => {
   console.log(`Salon Booking API running on port ${PORT}`);
 });
