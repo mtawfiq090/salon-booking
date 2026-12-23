@@ -1,229 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Salon Booking | نوبت‌دهی آرایشگاه</title>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160d25"><meta name="description" content="رزرو آنلاین نوبت آرایشگاه ریال">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<title>REAL SALON | آرایشگاه ریال</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f4f1ed;color:#292522}
-header{background:#24201e;color:white;text-align:center;padding:30px 15px}
-header h1{margin:0 0 10px;color:#d9b77e}
-.container{max-width:600px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:16px;box-shadow:0 5px 20px #00000012;margin-bottom:20px}
-h2{margin-top:0}
-label{display:block;margin:14px 0 7px;font-size:14px}
-input,select,button{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:15px}
-button{background:#292522;color:white;border:0;margin-top:20px;cursor:pointer}
-button:hover{background:#9c7744}
-#message,#trackResult{margin-top:15px;text-align:center;line-height:2}
-.status{padding:12px;border-radius:9px;margin-top:10px;font-weight:bold}
-.pending{background:#fff3cd;color:#856404}
-.confirmed{background:#d4edda;color:#155724}
-.rejected{background:#f8d7da;color:#721c24}
-footer{text-align:center;padding:25px;color:#777;font-size:13px}
-</style>
-</head>
-
+:root{--bg:#100b19;--card:#21172e;--purple:#8b35d5;--gold:#e7bd69;--text:#fff;--muted:#c9bdd4}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#1d1030,#0d0914 55%);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{padding:22px 18px 16px;text-align:center;background:#160d25;border-bottom:1px solid #49305e}
+.logo{width:78px;height:78px;border:2px solid var(--gold);border-radius:24px;margin:auto auto 10px;display:grid;place-items:center;color:var(--gold);font-size:35px}
+h1{font-size:23px;margin:6px 0;color:var(--gold)}header p{margin:6px;color:var(--muted);font-size:13px}
+main{max-width:620px;margin:auto;padding:16px 14px 90px}.hero{background:linear-gradient(135deg,#3b1760,#21132e);border:1px solid #6b3b8c;border-radius:20px;padding:20px;margin-bottom:16px}
+.hero h2{margin:0 0 8px;font-size:20px}.hero p{color:#e2d5ec;line-height:1.9;font-size:13px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.tile,.panel{background:var(--card);border:1px solid #49345a;border-radius:16px;padding:15px}
+.tile b{display:block;color:var(--gold);margin-bottom:5px}.tile span{font-size:12px;color:var(--muted)}
+.panel{margin:14px 0}.panel h3{margin:0 0 14px;color:var(--gold);font-size:17px}
+label{display:block;font-size:13px;margin:11px 0 6px;color:#e9def0}
+input,select,button{width:100%;padding:13px;border-radius:11px;border:1px solid #624579;background:#130d1d;color:white;font:inherit}
+button{background:linear-gradient(90deg,#6721a5,#963ce0);border:0;font-weight:bold;margin-top:14px;cursor:pointer}
+button.secondary{background:#342342;border:1px solid #72528a}button:disabled{opacity:.5}
+.service-list{display:grid;gap:8px}.service{padding:12px;background:#160f20;border:1px solid #503663;border-radius:12px;font-size:13px}
+.note{font-size:12px;color:var(--muted);line-height:1.8}.result{padding:12px;border-radius:12px;background:#172b22;color:#b9f4ce;margin-top:12px;display:none;line-height:1.8}
+nav{position:fixed;bottom:0;left:0;right:0;background:#160d25;border-top:1px solid #49305e;display:flex;justify-content:center;gap:8px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));z-index:3}
+nav a{color:#e8d8f4;text-decoration:none;padding:9px 12px;font-size:12px}
+footer{text-align:center;color:#8f809b;font-size:11px;padding:20px}
+</style></head>
 <body>
-
-<header>
-<h1>Salon Booking</h1>
-<p>سامانه آنلاین نوبت‌دهی آرایشگاه</p>
-</header>
-
-<div class="container">
-
-<div class="card">
-<h2>رزرو نوبت</h2>
-
+<header><div class="logo">♛</div><h1>REAL SALON</h1><p>آرایشگاه ریال | زیبایی، اعتماد، حرفه‌ای بودن</p></header>
+<main>
+<section class="hero"><h2>به آرایشگاه ریال خوش آمدید</h2><p>خدمت موردنظرتان را انتخاب کنید و در چند مرحله نوبت خود را آنلاین ثبت نمایید.</p></section>
+<div class="grid">
+<div class="tile"><b>✂ خدمات آرایشگاه</b><span>مشاهده خدمات و قیمت‌ها</span></div>
+<div class="tile"><b>▦ رزرو آنلاین</b><span>انتخاب روز و ساعت مراجعه</span></div>
+<div class="tile"><b>✓ پیگیری نوبت</b><span>مشاهده وضعیت درخواست</span></div>
+<div class="tile"><b>☎ تماس با ما</b><span>اطلاعات تماس بعداً تکمیل می‌شود</span></div>
+</div>
+<section class="panel" id="services"><h3>خدمات ما</h3><div id="serviceList" class="service-list">در حال دریافت خدمات...</div></section>
+<section class="panel" id="booking"><h3>رزرو نوبت</h3>
 <form id="bookingForm">
-
-<label>نام و نام خانوادگی</label>
-<input id="name" required placeholder="نام شما">
-
-<label>شماره تماس</label>
-<input id="phone" required type="tel" placeholder="شماره موبایل">
-
-<label>انتخاب خدمات</label>
-<select id="service" required>
-<option value="">در حال دریافت خدمات...</option>
-</select>
-
-<label>تاریخ نوبت</label>
-<input id="date" type="date" required>
-
-<label>ساعت نوبت</label>
-<select id="time" required>
-<option value="">انتخاب ساعت</option>
-<option>09:00</option>
-<option>10:00</option>
-<option>11:00</option>
-<option>12:00</option>
-<option>13:00</option>
-<option>14:00</option>
-<option>15:00</option>
-<option>16:00</option>
-<option>17:00</option>
-<option>18:00</option>
-<option>19:00</option>
-</select>
-
-<button type="submit">ثبت نوبت</button>
-</form>
-
-<div id="message"></div>
-</div>
-
-<div class="card">
-<h2>پیگیری نوبت</h2>
-
-<label>کد پیگیری</label>
-<input id="trackingId" type="number" placeholder="شماره پیگیری">
-
-<label>شماره موبایل</label>
-<input id="trackingPhone" type="tel" placeholder="شماره موبایلی که ثبت کردید">
-
-<button onclick="trackAppointment()">بررسی وضعیت نوبت</button>
-
-<div id="trackResult"></div>
-</div>
-
-</div>
-
-<footer>© Salon Booking - All Rights Reserved</footer>
-
+<label>نام و نام خانوادگی</label><input id="customer" required maxlength="100" placeholder="نام شما">
+<label>شماره موبایل</label><input id="phone" required inputmode="tel" maxlength="30" placeholder="09xxxxxxxxx">
+<label>خدمت موردنظر</label><select id="service" required><option value="">در حال بارگذاری...</option></select>
+<label>تاریخ مراجعه</label><input id="date" type="date" required>
+<label>ساعت مراجعه</label><input id="time" type="time" required>
+<button id="bookBtn">ثبت درخواست نوبت</button></form><div id="bookingResult" class="result"></div>
+<p class="note">ثبت نوبت به معنی درخواست است؛ تأیید نهایی از سوی مدیریت انجام می‌شود.</p>
+</section>
+<section class="panel" id="track"><h3>پیگیری نوبت</h3>
+<label>کد پیگیری</label><input id="trackId" inputmode="numeric" placeholder="شماره پیگیری">
+<label>شماره موبایل</label><input id="trackPhone" inputmode="tel" placeholder="شماره‌ای که هنگام رزرو وارد کردید">
+<button id="trackBtn">پیگیری وضعیت</button><div id="trackResult" class="result"></div>
+</section>
+<section class="panel" id="about"><h3>درباره و ارتباط با ما</h3><p class="note">آدرس آرایشگاه و راه‌های ارتباطی پس از دریافت اطلاعات واقعی تکمیل می‌شوند.</p></section>
+<footer>REAL SALON · آرایشگاه ریال</footer>
+</main>
+<nav><a href="#">خانه</a><a href="#services">خدمات</a><a href="#booking">رزرو نوبت</a><a href="#track">پیگیری</a></nav>
 <script>
-const API = "https://salon-booking-production-bee1e055.up.railway.app";
-
+const API="https://salon-booking-production-bee1e055.up.railway.app";
+const $=id=>document.getElementById(id);
+function show(el,msg){el.style.display="block";el.textContent=msg}
 async function loadServices(){
- const select = document.getElementById("service");
-
  try{
-  const response = await fetch(API + "/api/services");
-  if(!response.ok) throw new Error();
-
-  const services = await response.json();
-
-  select.innerHTML = '<option value="">انتخاب خدمات</option>';
-
-  services.forEach(service=>{
-   const option = document.createElement("option");
-   option.value = service.id;
-   option.textContent = service.name + " - " +
-   Number(service.price).toLocaleString("fa-IR") + " تومان";
-   select.appendChild(option);
+  const r=await fetch(API+"/api/services"); if(!r.ok) throw Error();
+  const data=await r.json(); const list=Array.isArray(data)?data:(data.services||[]);
+  $("serviceList").innerHTML=""; $("service").innerHTML='<option value="">انتخاب خدمت</option>';
+  list.forEach(s=>{const id=s.id??s.service_id;const name=s.name??s.title;const price=s.price??"";
+   const d=document.createElement("div");d.className="service";d.textContent=name+" — "+Number(price).toLocaleString("fa-IR")+" تومان";$("serviceList").appendChild(d);
+   const o=document.createElement("option");o.value=id;o.textContent=name+" — "+Number(price).toLocaleString("fa-IR")+" تومان";$("service").appendChild(o);
   });
-
- }catch(error){
-  select.innerHTML = '<option value="">اتصال به سرور برقرار نیست</option>';
- }
+  if(!list.length)$("serviceList").textContent="فعلاً خدمتی ثبت نشده است.";
+ }catch(e){$("serviceList").textContent="اتصال به فهرست خدمات برقرار نشد."; $("service").innerHTML='<option value="">خدمات بارگذاری نشد</option>'}
 }
-
-document.getElementById("bookingForm").addEventListener("submit",async function(e){
- e.preventDefault();
-
- const data = {
-  customer_name: document.getElementById("name").value,
-  phone: document.getElementById("phone").value.trim(),
-  service_id: document.getElementById("service").value,
-  appointment_date: document.getElementById("date").value,
-  appointment_time: document.getElementById("time").value
- };
-
- const message = document.getElementById("message");
- message.textContent = "در حال ثبت نوبت...";
-
+$("bookingForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("bookBtn").disabled=true;
  try{
-  const response = await fetch(API + "/api/appointments",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify(data)
-  });
-
-  const result = await response.json();
-
-  if(!response.ok) throw new Error(result.error || "خطا در ثبت");
-
-  const id = result.appointment.id;
-
-  message.innerHTML =
-   "نوبت شما با موفقیت ثبت شد." +
-   "<br><strong>کد پیگیری شما: " + id + "</strong>" +
-   "<br>این کد را برای پیگیری نوبت نگه دارید.";
-
-  document.getElementById("trackingId").value = id;
-  document.getElementById("trackingPhone").value = data.phone;
-
-  this.reset();
-
- }catch(error){
-  message.textContent = error.message || "ثبت نوبت انجام نشد.";
- }
+  const payload={customer_name:$("customer").value.trim(),phone:$("phone").value.trim(),service_id:Number($("service").value),appointment_date:$("date").value,appointment_time:$("time").value};
+  const r=await fetch(API+"/api/appointments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const data=await r.json();if(!r.ok)throw Error(data.error||"ثبت نوبت انجام نشد");
+  const ap=data.appointment||data;const id=ap.id??data.id;
+  show($("bookingResult"),"درخواست شما ثبت شد. کد پیگیری: "+id+" — این کد را نگه دارید.");
+  $("trackId").value=id;$("trackPhone").value=payload.phone;
+ }catch(err){show($("bookingResult"),err.message||"خطا در ثبت نوبت")}
+ $("bookBtn").disabled=false;
 });
-
-async function trackAppointment(){
- const id = document.getElementById("trackingId").value.trim();
- const phone = document.getElementById("trackingPhone").value.trim();
- const resultBox = document.getElementById("trackResult");
-
- if(!id || !phone){
-  resultBox.textContent = "کد پیگیری و شماره موبایل را وارد کنید.";
-  return;
- }
-
- resultBox.textContent = "در حال بررسی...";
-
- try{
-  const response = await fetch(
-   API + "/api/appointments/track?id=" +
-   encodeURIComponent(id) +
-   "&phone=" + encodeURIComponent(phone)
-  );
-
-  const data = await response.json();
-
-  if(!response.ok){
-   throw new Error(data.error || "نوبت پیدا نشد.");
-  }
-
-  let statusText = "در انتظار تأیید";
-  let statusClass = "pending";
-
-  if(data.status === "confirmed"){
-   statusText = "نوبت شما تأیید شده است";
-   statusClass = "confirmed";
-  }
-
-  if(data.status === "rejected"){
-   statusText = "متأسفانه نوبت شما رد شده است";
-   statusClass = "rejected";
-  }
-
-  resultBox.innerHTML =
-   "<strong>نام:</strong> " + escapeHTML(data.customer_name) +
-   "<br><strong>خدمت:</strong> " + escapeHTML(data.service_name || "") +
-   "<br><strong>تاریخ:</strong> " + escapeHTML(data.appointment_date) +
-   "<br><strong>ساعت:</strong> " + escapeHTML(data.appointment_time) +
-   '<div class="status ' + statusClass + '">' + statusText + '</div>';
-
- }catch(error){
-  resultBox.textContent = error.message;
- }
-}
-
-function escapeHTML(value){
- const div = document.createElement("div");
- div.textContent = String(value ?? "");
- return div.innerHTML;
-}
-
-document.getElementById("date").min =
- new Date().toISOString().split("T")[0];
-
+$("trackBtn").addEventListener("click",async()=>{
+ const id=$("trackId").value.trim(),phone=$("trackPhone").value.trim();
+ if(!id||!phone){show($("trackResult"),"کد پیگیری و شماره موبایل را وارد کنید.");return}
+ try{const r=await fetch(API+"/api/appointments/track?id="+encodeURIComponent(id)+"&phone="+encodeURIComponent(phone));const d=await r.json();if(!r.ok)throw Error(d.error||"نوبت پیدا نشد");
+ const status={pending:"در انتظار تأیید",confirmed:"تأیید شده",rejected:"رد شده"}[d.status]||d.status;
+ show($("trackResult"),"وضعیت نوبت: "+status+" | خدمت: "+(d.service_name||"—")+" | تاریخ: "+d.appointment_date+" | ساعت: "+d.appointment_time);
+ }catch(e){show($("trackResult"),e.message||"خطا در پیگیری")}
+});
 loadServices();
-</script>
-
-</body>
-</html>
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
