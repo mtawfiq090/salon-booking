@@ -98,4 +98,13 @@ $("trackBtn").addEventListener("click",async()=>{
 });
 loadServices();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-</script></body></html>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("REAL SALON App Ready"))
+      .catch(error => console.log("SW Error:", error));
+  });
+}
+</script>
+</body></html>
