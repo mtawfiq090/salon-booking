@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت سالن</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial;
+ background:#f4f5f9;
+ color:#222;
+}
+header{
+ background:#29234d;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+.container{
+ max-width:1100px;
+ margin:25px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:12px;
+ box-shadow:0 2px 10px #0001;
+ margin-bottom:20px;
+}
+input,button{
+ padding:12px;
+ border-radius:7px;
+ border:1px solid #ddd;
+ font-size:14px;
+}
+input{width:100%;margin:7px 0}
+button{
+ cursor:pointer;
+ border:0;
+ background:#5145a5;
+ color:white;
+}
+button:hover{opacity:.85}
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:650px;
+}
+th,td{
+ padding:13px;
+ border-bottom:1px solid #eee;
+ text-align:center;
+}
+th{background:#f1effb}
+.table-wrap{overflow-x:auto}
+.approve{background:#16864b}
+.reject{background:#c0392b}
+.pending{color:#d18b00}
+.status{font-weight:bold}
+#dashboard{display:none}
+#message{margin-top:10px;color:#c0392b}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>پنل مدیریت سالن</h2>
+<p>مدیریت نوبت‌های ثبت‌شده</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="loginBox">
+<h3>ورود مدیر</h3>
+<input id="email" type="email" placeholder="ایمیل مدیر">
+<input id="password" type="password" placeholder="رمز عبور">
+<button onclick="login()">ورود به پنل</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard">
+
+<div class="card">
+<h3>آمار نوبت‌ها</h3>
+<p>تعداد کل نوبت‌ها: <strong id="total">0</strong></p>
+<button onclick="loadBookings()">بروزرسانی نوبت‌ها</button>
+<button onclick="logout()">خروج</button>
+</div>
+
+<div class="card">
+<h3>فهرست نوبت‌ها</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>نام مشتری</th>
+<th>شماره تماس</th>
+<th>خدمت</th>
+<th>تاریخ</th>
+<th>ساعت</th>
+<th>وضعیت</th>
+<th>عملیات</th>
+</tr>
+</thead>
+<tbody id="bookings">
+<tr><td colspan="7">در حال دریافت اطلاعات...</td></tr>
+</tbody>
+</table>
+</div>
+<p id="tableMessage"></p>
+</div>
+
+</div>
+</div>
+
+<script>
+const API = "https://salon-booking-production-bee1e055.up.railway.app";
+
+let token = localStorage.getItem("salon_admin_token");
+
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ document.getElementById("message").textContent = "در حال ورود...";
+
+ try{
+  const response = await fetch(API + "/api/admin/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({email,password})
+  });
+
+  const data = await response.json();
+
+  if(!response.ok) throw new Error(data.message || data.error || "ورود ناموفق");
+
+  token = data.token;
+  if(!token) throw new Error("توکن ورود دریافت نشد");
+
+  localStorage.setItem("salon_admin_token",token);
+  showDashboard();
+
+ }catch(error){
+  document.getElementById("message").textContent = error.message;
+ }
+}
+
+function showDashboard(){
+ document.getElementById("loginBox").style.display="none";
+ document.getElementById("dashboard").style.display="block";
+ loadBookings();
+}
+
+async function loadBookings(){
+ const body = document.getElementById("bookings");
+ body.innerHTML="<tr><td colspan='7'>در حال دریافت...</td></tr>";
+
+ try{
+  const response = await fetch(API + "/api/admin/bookings",{
+   headers:{Authorization:"Bearer "+token}
+  });
+
+  const data = await response.json();
+
+  if(!response.ok) throw new Error(data.message || "دریافت نوبت‌ها ناموفق بود");
+
+  const rows = Array.isArray(data) ? data : data.bookings;
+
+  if(!Array.isArray(rows)) throw new Error("ساختار اطلاعات نوبت‌ها مشخص نیست");
+
+  document.getElementById("total").textContent=rows.length;
+
+  body.innerHTML="";
+
+  if(rows.length===0){
+   body.innerHTML="<tr><td colspan='7'>هنوز نوبتی ثبت نشده است</td></tr>";
+   return;
+  }
+
+  rows.forEach(item=>{
+   const tr=document.createElement("tr");
+
+   const values=[
+    item.customer_name || item.name || "",
+    item.phone || item.customer_phone || "",
+    item.service_name || item.service || "",
+    item.appointment_date || item.date || "",
+    item.appointment_time || item.time || "",
+    item.status || "pending"
+   ];
+
+   values.forEach((value,index)=>{
+    const td=document.createElement("td");
+    td.textContent=value;
+    if(index===5) td.className="status";
+    tr.appendChild(td);
+   });
+
+   const actions=document.createElement("td");
+
+   const approve=document.createElement("button");
+   approve.textContent="تأیید";
+   approve.className="approve";
+   approve.onclick=()=>updateBooking(item.id,"confirmed");
+
+   const reject=document.createElement("button");
+   reject.textContent="رد";
+   reject.className="reject";
+   reject.style.marginRight="5px";
+   reject.onclick=()=>updateBooking(item.id,"rejected");
+
+   actions.append(approve,reject);
+   tr.appendChild(actions);
+   body.appendChild(tr);
+  });
+
+ }catch(error){
+  body.innerHTML="<tr><td colspan='7'>"+error.message+"</td></tr>";
+ }
+}
+
+async function updateBooking(id,status){
+ try{
+  const response=await fetch(API+"/api/admin/bookings/"+id,{
+   method:"PATCH",
+   headers:{
+    "Content-Type":"application/json",
+    Authorization:"Bearer "+token
+   },
+   body:JSON.stringify({status})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok) throw new Error(data.message || "تغییر وضعیت ناموفق بود");
+
+  loadBookings();
+
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+function logout(){
+ localStorage.removeItem("salon_admin_token");
+ location.reload();
+}
+
+if(token) showDashboard();
+</script>
+
+</body>
+</html>
